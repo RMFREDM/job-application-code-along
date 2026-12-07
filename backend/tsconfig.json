@@ -3,7 +3,8 @@
 		"sourceMap": true,
 		"outDir": "dist",
 		"strict": true,
-		"lib": ["esnext"],
-		"esModuleInterop": true
+		"lib": ["esnext", "DOM"],
+		"esModuleInterop": true,
+		"types": ["node"]
 	}
 }

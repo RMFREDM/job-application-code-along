@@ -1,6 +1,16 @@
 import { PrismaClient } from "@prisma/client";
+import {
+	generateJobApplicationData,
+	generateUsersData,
+} from "../generate-job-application-data";
+
 const prisma = new PrismaClient();
-async function main() {}
+
+async function main() {
+	await prisma.user.createMany({
+		data: generateUsersData(),
+	});
+}
 
 main()
 	.then(async () => {
