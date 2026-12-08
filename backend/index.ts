@@ -1,6 +1,4 @@
 import { PrismaClient } from "@prisma/client";
-import { error } from "console";
-import { errorMonitor } from "events";
 import express from "express";
 
 const app = express();
@@ -12,6 +10,7 @@ app.get("/", (req, res) => {
 	res.send("Hello World!");
 });
 
+// create an endpoint for creating new users
 app.post("/signup", async (req, res) => {
 	try {
 		// access the request's body for the email and password
@@ -38,6 +37,27 @@ app.post("/signup", async (req, res) => {
 	}
 });
 
+// create an endpoint for signing in
+app.post("/login", async (req, res) => {
+	try {
+		// access the request body
+		const body = req.body;
+		const { email, password } = body;
+
+		const existingUser = await prisma.user.findUnique({
+			where: {
+				email,
+			},
+		});
+	} catch (error) {
+		// log the error
+		console.log("Error");
+		console.log(error);
+		res.status(400).json({ message: `Error: ${error}` });
+	}
+});
+
+// create an endpoint for retrieving all job applications
 app.get("/job-applications", async (req, res) => {
 	try {
 		// query the database for all applications

@@ -1,11 +1,12 @@
 {
 	"scripts": {
-		"dev": "ts-node index.ts"
+		"dev": "nodemon index.ts"
 	},
 	"dependencies": {
 		"@prisma/client": "^6.19.3",
 		"@types/express": "^5.0.6",
 		"express": "^5.3.0",
+		"nodemon": "^3.1.11",
 		"prisma": "^6.19.3",
 		"ts-node": "^10.9.2"
 	},
