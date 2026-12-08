@@ -1,15 +1,19 @@
 import { PrismaClient } from "@prisma/client";
 import {
 	generateJobApplicationData,
-	generateUsersData,
+	generateUserData,
 } from "../generate-job-application-data";
+import { faker } from "@faker-js/faker";
 
 const prisma = new PrismaClient();
 
 async function main() {
-	await prisma.user.createMany({
-		data: generateUsersData(),
-	});
+	const length = faker.number.int({ min: 2, max: 4 });
+	for (let i = 0; i < length; i++) {
+		await prisma.user.create({
+			data: generateUserData(),
+		});
+	}
 }
 
 main()

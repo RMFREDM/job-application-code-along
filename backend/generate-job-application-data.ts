@@ -31,18 +31,7 @@ export function generateJobApplicationData(): JobApplicationData {
 	};
 }
 
-type UserData = Prisma.UserCreateInput;
-
-export function generateUsersData(): UserData[] {
-	const usersData: UserData[] = [];
-	const length = faker.number.int({ min: 2, max: 4 });
-	for (let i = 0; i < length; i++) {
-		const userData = generateUserData();
-		usersData.push(userData);
-	}
-
-	return usersData;
-}
+export type UserData = Prisma.UserCreateInput;
 
 export function generateUserData(): UserData {
 	return {
