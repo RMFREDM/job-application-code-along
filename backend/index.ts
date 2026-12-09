@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import express from "express";
+import jwt from "jsonwebtoken";
 
 const app = express();
 app.use(express.json());
@@ -48,6 +49,27 @@ app.post("/login", async (req, res) => {
 			where: {
 				email,
 			},
+			select: {
+				id: true,
+				password: true,
+			},
+		});
+
+		// throw an error if no user was found
+		if (!existingUser) throw new Error("No account with that email");
+
+		// compare the two passwords
+		if (password !== existingUser.password)
+			throw new Error("Password doesn't match");
+
+		// create JSON Web Token to hold account
+		const token = jwt.sign(
+			{ id: existingUser.id, email },
+			process.env.AUTH_SECRET as string,
+		);
+		res.status(200).json({
+			message: "Successfully logged in",
+			token,
 		});
 	} catch (error) {
 		// log the error
