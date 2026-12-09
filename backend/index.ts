@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import express from "express";
 import jwt from "jsonwebtoken";
+import auth, { CustomRequest } from "./auth";
 
 const app = express();
 app.use(express.json());
@@ -80,15 +81,25 @@ app.post("/login", async (req, res) => {
 });
 
 // create an endpoint for retrieving all job applications
-app.get("/job-applications", async (req, res) => {
+app.get("/job-applications", auth, async (req: CustomRequest, res) => {
+	// get the user information
+	const user = req.user;
+
 	try {
+		// get the id and email
+		if (!user) throw new Error("Invalid login");
+
 		// query the database for all applications
-		const result = await prisma.jobApplication.findMany();
+		const result = await prisma.jobApplication.findMany({
+			where: {
+				userEmail: user.email,
+			},
+		});
 		console.log("Result");
 		console.log(result);
 
 		// send a json result
-		res.status(200).json(result);
+		res.status(200).json({ jobApplications: result });
 	} catch (error) {
 		// log the error
 		console.log("Error");
