@@ -86,7 +86,6 @@ app.get("/job-applications", auth, async (req: CustomRequest, res) => {
 	const user = req.user;
 
 	try {
-		// get the id and email
 		if (!user) throw new Error("Invalid login");
 
 		// query the database for all applications
@@ -103,6 +102,46 @@ app.get("/job-applications", auth, async (req: CustomRequest, res) => {
 	} catch (error) {
 		// log the error
 		console.log("Error");
+		console.log(error);
+		res.status(400).json({ message: `Error: ${error}` });
+	}
+});
+
+// create an endpoint for creating new job applications
+app.post("/job-applications", auth, async (req: CustomRequest, res) => {
+	// get the user information
+	const user = req.user;
+
+	// get the request body
+	const body = req.body;
+	const { company, role, dateApplied, notes, status } = body;
+
+	try {
+		// ensure necessary elements are present
+		if (!user?.email) throw new Error("Invalid login");
+		if (!company) throw new Error("Company is required");
+		if (!role) throw new Error("Role is required");
+		if (!status) throw new Error("Status is required");
+
+		const createdApplication = await prisma.jobApplication.create({
+			data: {
+				company,
+				role,
+				dateApplied,
+				notes,
+				status,
+				userEmail: user.email,
+			},
+			select: {
+				id: true,
+			},
+		});
+
+		res.status(200).json({
+			message: `Created job appication with id ${createdApplication.id}`,
+		});
+	} catch (error) {
+		console.log("error");
 		console.log(error);
 		res.status(400).json({ message: `Error: ${error}` });
 	}
