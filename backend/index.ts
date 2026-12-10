@@ -147,6 +147,48 @@ app.post("/job-applications", auth, async (req: CustomRequest, res) => {
 	}
 });
 
+// create an endpoint for updating job applications
+app.put("/job-applications/:id", auth, async (req: CustomRequest, res) => {
+	// get the user information
+	const user = req.user;
+
+	// get the request body
+	const body = req.body;
+	const { company, role, dateApplied, notes, status } = body;
+	const id = req.params.id as string;
+
+	try {
+		// ensure necessary elements are present
+		if (!user?.email) throw new Error("Not logged in");
+		if (!id) throw new Error("Id is required");
+		if (!company) throw new Error("Company is required");
+		if (!role) throw new Error("Role is required");
+		if (!status) throw new Error("Status is required");
+
+		await prisma.jobApplication.update({
+			where: {
+				id,
+			},
+			data: {
+				company,
+				role,
+				dateApplied,
+				notes,
+				status,
+				userEmail: user.email,
+			},
+		});
+
+		res.status(200).json({
+			message: `Updated job application with id ${id}`,
+		});
+	} catch (error) {
+		console.log("error");
+		console.log(error);
+		res.status(400).json({ message: `Error: ${error}` });
+	}
+});
+
 app.listen(port, () => {
 	console.log(`Example app listening on port ${port}`);
 });
