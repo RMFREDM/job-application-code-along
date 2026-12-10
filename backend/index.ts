@@ -118,7 +118,7 @@ app.post("/job-applications", auth, async (req: CustomRequest, res) => {
 
 	try {
 		// ensure necessary elements are present
-		if (!user?.email) throw new Error("Invalid login");
+		if (!user?.email) throw new Error("Not logged in");
 		if (!company) throw new Error("Company is required");
 		if (!role) throw new Error("Role is required");
 		if (!status) throw new Error("Status is required");
@@ -138,7 +138,7 @@ app.post("/job-applications", auth, async (req: CustomRequest, res) => {
 		});
 
 		res.status(200).json({
-			message: `Created job appication with id ${createdApplication.id}`,
+			message: `Created job application with id ${createdApplication.id}`,
 		});
 	} catch (error) {
 		console.log("error");
