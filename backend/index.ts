@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import express from "express";
 import jwt from "jsonwebtoken";
 import auth, { CustomRequest } from "./auth";
+import bcrypt from "bcrypt";
 
 const app = express();
 app.use(express.json());
@@ -23,11 +24,14 @@ app.post("/signup", async (req, res) => {
 		if (!email) throw new Error("Email missing");
 		if (!password) throw new Error("Password missing");
 
+		// generate the salt for the password
+		const salt = await bcrypt.genSalt(8);
+
 		// create the new user and send a response
 		await prisma.user.create({
 			data: {
 				email,
-				password,
+				password: await bcrypt.hash(password, salt),
 			},
 		});
 		res.status(200).json({ message: "User successfully created" });
@@ -45,6 +49,7 @@ app.post("/login", async (req, res) => {
 		// access the request body
 		const body = req.body;
 		const { email, password } = body;
+		if (!email) throw new Error("Email is required");
 
 		const existingUser = await prisma.user.findUnique({
 			where: {
@@ -60,8 +65,11 @@ app.post("/login", async (req, res) => {
 		if (!existingUser) throw new Error("No account with that email");
 
 		// compare the two passwords
-		if (password !== existingUser.password)
-			throw new Error("Password doesn't match");
+		const passwordIsValid = await bcrypt.compare(
+			password,
+			existingUser.password,
+		);
+		if (!passwordIsValid) throw new Error("Password doesn't match");
 
 		// create JSON Web Token to hold account
 		const token = jwt.sign(
