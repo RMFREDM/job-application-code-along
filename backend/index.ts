@@ -189,6 +189,33 @@ app.put("/job-applications/:id", auth, async (req: CustomRequest, res) => {
 	}
 });
 
+// create an endpoint for deleting job applications
+app.delete("/job-applications/:id", auth, async (req: CustomRequest, res) => {
+	// get the user information and application id
+	const user = req.user;
+	const id = req.params.id as string;
+
+	try {
+		// ensure necessary elements are present
+		if (!user?.email) throw new Error("Not logged in");
+		if (!id) throw new Error("Id is required");
+
+		await prisma.jobApplication.delete({
+			where: {
+				id,
+			},
+		});
+
+		res.status(200).json({
+			message: `Successfully deleted job application with id ${id}`,
+		});
+	} catch (error) {
+		console.log("error");
+		console.log(error);
+		res.status(400).json({ message: `Error: ${error}` });
+	}
+});
+
 app.listen(port, () => {
 	console.log(`Example app listening on port ${port}`);
 });
